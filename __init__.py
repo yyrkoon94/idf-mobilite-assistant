@@ -4,6 +4,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
+from .refresh import async_register_refresh_service
 
 import homeassistant.helpers.config_validation as cv
 
@@ -14,10 +15,13 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Configurer l’intégration via YAML.
 
     Cette intégration ne supporte pas la configuration YAML, mais cette
-    fonction est requise par Home Assistant. Elle initialise simplement
-    l’espace de stockage du domaine.
+    fonction est requise par Home Assistant. Elle initialise l’espace de
+    stockage du domaine et enregistre le service `refresh` (voir refresh.py),
+    utilisé par la carte Lovelace pour demander un rafraîchissement des
+    entrées ayant désactivé le polling en arrière-plan.
     """
     hass.data.setdefault(DOMAIN, {})
+    async_register_refresh_service(hass)
     return True
 
 

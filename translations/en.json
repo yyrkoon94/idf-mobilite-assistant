@@ -5,7 +5,8 @@
         "title": "Integration setup",
         "description": "Please enter your PRIM API key to access IDFM data.",
         "data": {
-          "api_key": "PRIM API key"
+          "api_key": "PRIM API key",
+          "background_polling": "Enable background polling (recommended if you don't use the Lovelace card)"
         }
       },
       "search_stop_area": {
@@ -50,6 +51,13 @@
         "data": {
           "api_key": "New PRIM API key"
         }
+      },
+      "update_polling": {
+        "title": "Background polling",
+        "description": "If disabled, this entry's sensors only refresh on demand, via the `idf_mobilite_assistant.refresh` service called by the Lovelace card while it is displayed.",
+        "data": {
+          "background_polling": "Background polling enabled"
+        }
       }
     },
     "error": {
@@ -73,6 +81,12 @@
           "refresh_interval": "Refresh interval (minutes)"
         }
       }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh PRIM data",
+      "description": "Triggers an on-demand refresh of the sensors belonging to entries that disabled background polling (called by the Lovelace card while it is displayed)."
     }
   }
 }

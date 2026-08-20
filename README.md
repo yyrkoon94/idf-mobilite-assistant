@@ -107,6 +107,21 @@ L’intégration utilise l’API **PRIM / Navitia v2** d’Île‑de‑France Mo
 
 ---
 
+## 🔋 Polling en arrière-plan / économie de quota PRIM
+
+Par défaut, chaque capteur est rafraîchi toutes les 60 secondes, en continu (comportement historique). Cette option est réglable dès la configuration initiale, et à tout moment via **Menu de l'intégration → 🔁 Polling en arrière-plan**.
+
+Si vous **désactivez** le polling en arrière-plan pour une entrée :
+- ses capteurs ne se rafraîchissent plus tout seuls ;
+- ils ne sont mis à jour que sur demande, via le service `idf_mobilite_assistant.refresh` ;
+- la carte **Ile de France Mobilité Card** appelle ce service automatiquement (~toutes les 60s) tant qu'elle est affichée, ce qui permet de limiter les appels à l'API PRIM aux moments où quelqu'un regarde réellement la carte.
+
+Le service `refresh` ignore les appels reçus moins d'une minute après le précédent (avec 5% de tolérance), afin de gérer proprement le cas où la carte est affichée sur plusieurs appareils simultanément.
+
+> ⚠️ Si vous désactivez cette option sans utiliser une version de la carte supportant ce mécanisme (ou sans carte du tout), vos capteurs ne se rafraîchiront plus. Laissez l'option activée dans ce cas.
+
+---
+
 ## 🧩 Compatibilité Lovelace
 
 Cette intégration est conçue **exclusivement** pour fonctionner avec :

@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 
-from .const import CONF_API_KEY, DOMAIN
+from .const import CONF_API_KEY, CONF_BACKGROUND_POLLING, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,10 +80,36 @@ async def async_setup_entry(
 
     async_add_entities(entities, update_before_add=True)
 
-    # Mise à jour automatique
-    scan_interval = 60
-    for entity in entities:
-        entry.async_on_unload(async_track_time_interval(hass, entity.async_update, timedelta(seconds=scan_interval)))
+    # Registre partagé, utilisé par le service `idf_mobilite_assistant.refresh`
+    # (voir refresh.py) pour retrouver les entités des entries ayant désactivé
+    # le polling en arrière-plan.
+    hass.data.setdefault(DOMAIN, {}).setdefault("entities_by_entry", {})[entry.entry_id] = entities
+    entry.async_on_unload(lambda: hass.data.get(DOMAIN, {}).get("entities_by_entry", {}).pop(entry.entry_id, None))
+
+    # Polling en arrière-plan (comportement historique) : actif par défaut,
+    # peut être désactivé dans le flow de configuration (voir
+    # steps/update_polling.py). Si désactivé, les entités de cette entry ne
+    # se rafraîchissent plus qu'à la demande, via le service `refresh`.
+    if entry.data.get(CONF_BACKGROUND_POLLING, True):
+        scan_interval = 60
+        for entity in entities:
+            entry.async_on_unload(
+                async_track_time_interval(hass, _make_scheduled_refresh(entity), timedelta(seconds=scan_interval))
+            )
+
+
+def _make_scheduled_refresh(entity: SensorEntity):
+    """Retourner un callback compatible `async_track_time_interval` qui écrit l'état.
+
+    `entity.async_update()` seul ne met à jour que l'état interne du capteur ;
+    `async_update_ha_state(force_refresh=True)` déclenche cette même mise à
+    jour puis pousse effectivement le nouvel état dans Home Assistant.
+    """
+
+    async def _refresh(*_now: object) -> None:
+        await entity.async_update_ha_state(force_refresh=True)
+
+    return _refresh
 
 
 # ============================================================
@@ -103,6 +129,12 @@ class PRIMBaseSensor(SensorEntity):
 
     _timeout = 30
     _verify_ssl = False
+    # Le rafraîchissement est entièrement piloté par sensor.py / refresh.py
+    # (intervalle explicite et/ou service `refresh`) : on désactive le
+    # polling automatique par défaut de l'entité, sans quoi Home Assistant
+    # appellerait également `async_update()` de son côté (~toutes les 30s),
+    # doublant inutilement les appels à l'API PRIM.
+    _attr_should_poll = False
 
     def __init__(self, entry: ConfigEntry, session: aiohttp.ClientSession) -> None:
         """Initialiser le capteur de base."""

@@ -9,7 +9,7 @@ import uuid
 
 import voluptuous as vol
 
-from ..const import CONF_NAME, ICON_MAP  # noqa: TID252
+from ..const import CONF_BACKGROUND_POLLING, CONF_NAME, ICON_MAP  # noqa: TID252
 
 
 class StepSelectStopArea:
@@ -61,6 +61,7 @@ class StepSelectStopArea:
                         title="IDF Mobilité Assistant",
                         data={
                             "api_key": self.api_key,
+                            CONF_BACKGROUND_POLLING: getattr(self, "background_polling", True),
                             "lignes": lignes,
                         },
                     )
