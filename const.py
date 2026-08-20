@@ -12,13 +12,24 @@ CONF_API_KEY = "api_key"
 CONF_MONITORING_REF = "monitoring_ref"
 CONF_NAME = "name"
 CONF_STOP_ID = "stop_id"
+CONF_BACKGROUND_POLLING = "background_polling"
 
 # Actions du menu principal
 MENU_ADD_LIGNE = "add_ligne"
 MENU_ADD_MESSAGE = "add_message"
 MENU_DELETE = "delete"
 MENU_UPDATE_API = "update_api"
+MENU_TOGGLE_POLLING = "toggle_polling"
 MENU_EXIT = "exit"
+
+# Service de rafraîchissement à la demande (voir refresh.py), appelé par la
+# carte Lovelace tant qu'elle est affichée, pour les config entries ayant
+# désactivé le polling en arrière-plan (CONF_BACKGROUND_POLLING = False).
+SERVICE_REFRESH = "refresh"
+REFRESH_MIN_INTERVAL_SECONDS = 60
+# Tolérance de 5% sur l'intervalle minimum : un signal reçu à 58s après le
+# précédent (>= 57s) est donc accepté, pas ignoré.
+REFRESH_INTERVAL_TOLERANCE = 0.05
 
 # Icônes associées aux modes de transport
 ICON_MAP = {

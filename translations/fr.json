@@ -5,7 +5,8 @@
         "title": "Configuration de l'intégration",
         "description": "Veuillez saisir votre clé API PRIM pour accéder aux données IDFM.",
         "data": {
-          "api_key": "Clé API PRIM"
+          "api_key": "Clé API PRIM",
+          "background_polling": "Activer le polling en arrière-plan (recommandé si vous n'utilisez pas la carte Lovelace)"
         }
       },
       "search_stop_area": {
@@ -50,6 +51,13 @@
         "data": {
           "api_key": "Nouvelle clé API PRIM"
         }
+      },
+      "update_polling": {
+        "title": "Polling en arrière-plan",
+        "description": "Si désactivé, les capteurs de cette entrée ne se rafraîchissent plus que sur demande, via le service `idf_mobilite_assistant.refresh` appelé par la carte Lovelace tant qu'elle est affichée.",
+        "data": {
+          "background_polling": "Polling en arrière-plan activé"
+        }
       }
     },
     "error": {
@@ -73,6 +81,12 @@
           "refresh_interval": "Intervalle de rafraîchissement (minutes)"
         }
       }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Rafraîchir les données PRIM",
+      "description": "Déclenche un rafraîchissement à la demande des capteurs des entrées ayant désactivé le polling en arrière-plan (appelé par la carte Lovelace tant qu'elle est affichée)."
     }
   }
 }

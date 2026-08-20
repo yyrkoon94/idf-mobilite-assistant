@@ -9,7 +9,7 @@ import uuid
 
 import voluptuous as vol
 
-from ..const import ICON_MAP, MODE_LABELS  # noqa: TID252
+from ..const import CONF_BACKGROUND_POLLING, ICON_MAP, MODE_LABELS  # noqa: TID252
 
 
 class SelectLineStep:
@@ -62,6 +62,7 @@ class SelectLineStep:
                         title="IDF Mobilité Assistant",
                         data={
                             "api_key": self.api_key,
+                            CONF_BACKGROUND_POLLING: getattr(self, "background_polling", True),
                             "messages": messages,  # ⭐ PAS de lignes ici
                         },
                     )

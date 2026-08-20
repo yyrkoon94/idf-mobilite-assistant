@@ -14,6 +14,7 @@ from .steps.search_stop_area import SearchStopAreaStep
 from .steps.select_line import SelectLineStep
 from .steps.select_stop_area import StepSelectStopArea
 from .steps.update_api import StepUpdateApi
+from .steps.update_polling import StepUpdatePolling
 from .steps.user import StepUser
 
 
@@ -47,6 +48,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """
         self.entry = None
         self.api_key = None
+        self.background_polling = True
         self._search_results = {}
         self._selected_stop_area = None
         self._first_line_name = None
@@ -67,4 +69,5 @@ inject_step_methods(
     SelectLineStep,
     StepDelete,
     StepUpdateApi,
+    StepUpdatePolling,
 )

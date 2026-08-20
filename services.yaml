@@ -1,0 +1,9 @@
+refresh:
+  name: Rafraîchir les données PRIM
+  description: >-
+    Déclenche un rafraîchissement à la demande des capteurs des entrées ayant
+    désactivé le polling en arrière-plan. Prévu pour être appelé
+    périodiquement (environ toutes les 60 secondes) par la carte Lovelace IDF
+    Mobilité tant qu'elle est affichée. Les appels reçus moins d'une minute
+    après le précédent (avec une tolérance de 5%) sont ignorés.
+  fields: {}
